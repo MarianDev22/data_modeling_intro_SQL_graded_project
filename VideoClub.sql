@@ -547,40 +547,40 @@ INSERT INTO tmp_videoclub (id_copia,fecha_alquiler_texto,dni,nombre,apellido_1,a
 -- Table creation with FK 
 
 create table if not exists pelicula(
-	id serial primary key,
+	id smallserial primary key,
 	nombre varchar (100) not null,
 	genero varchar (25) not null,
 	director varchar (25) not null,
-	sinopsis texto not null
+	sinopsis text not null
 );
 
 create table if not exists copia(
-	id serial primary key,
+	id smallserial primary key,
 	id_pelicula int not null,
-	constraint pelicula_copia_fk foreign key (id_pelicula) references pelicula (id)
-);
-
-create table if not exists direccion_postal(
-	dni varchar(9) primary key,
-	calle varchar(25) not null,
-	numero smallint not null,
-	piso smallint,
-	cod_post smallint not null
+	constraint pelicula_copia_fk foreign key (id_pelicula) references pelicula(id)
 );
 
 create table if not exists socio(
-	id serial primary key,
+	id smallserial primary key,
 	dni varchar(9) not null,
 	nombre varchar(25) not null,
 	apellido_1 varchar(25) not null,
 	apellido_2 varchar(25),
 	fecha_nacimiento date not null,
-	telefono varchar not null,
-	constraint direccion_postal_socio_fk foreign key (dni) references direccion_posta(dni)
+	telefono varchar not null
+);
+
+create table if not exists direccion_postal(
+	id_socio int primary key,
+	calle varchar(25) not null,
+	numero smallint not null,
+	piso smallint,
+	cod_post smallint not null,
+	constraint socio_direccion_postal_fk foreign key (id_socio) references socio(id) on delete cascade
 );
 
 create table if not exists alquiler(
-	id serial primary key,
+	id smallserial primary key,
 	fecha_alquiler date not null,
 	fecha_devolucion date not null,
 	id_copia int not null,
