@@ -589,7 +589,16 @@ create table if not exists alquiler(
 	constraint socio_alquiler_fk foreign key (id_socio) references socio(id)
 );
 
-create unique index unique_titulo_pelicula on pelicula (lower(titulo));
+create unique index unique_titulo_pelicula on pelicula (lower(titulo)); --protejo la tabla pelicula para que no haya repeticion de titulo
 
-insert into pelicula (titulo, genero, director, sinopsis)
-select distinct titulo, genero, director, sinopsis from tmp_videoclub;
+insert into pelicula (titulo, genero, director, sinopsis) -- inserto las columnas en la tabla pelicul
+select distinct titulo, genero, director, sinopsis from tmp_videoclub; -- extraigo datos de las peliculas sin repetir = 100 peliculas
+
+select * from pelicula; --corroboro que la cantidad de registros es coincide
+
+create unique index unique_dni_socio on socio (lower(dni));
+
+insert into socio (nombre,  apellido_1, apellido_2, dni, telefono, fecha_nacimiento)
+select distinct nombre, apellido_1, apellido_2, dni, telefono, to_date(fecha_nacimiento, 'YYYY-MM-DD') from tmp_videoclub;
+
+select * from socio;
