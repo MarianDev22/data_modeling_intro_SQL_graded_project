@@ -544,7 +544,7 @@ INSERT INTO tmp_videoclub (id_copia,fecha_alquiler_texto,dni,nombre,apellido_1,a
 	 (306,'2024-01-07','6810904Y','Hugo','Torres','Ferrer','hugo.torres.ferrer@gmail.com','649016903','47006','1994-06-05','50','1','Der.','Federico García Lorca','1Der.','La doncella','Thriller','Corea, década de 1930, durante la colonización japonesa. Una joven llamada Sookee es contratada como doncella de una rica mujer japonesa, Hideko, que vive recluida en una gran mansión bajo la influencia de un tirano. Sookee guarda un secreto y con la ayuda de un estafador que se hace pasar por un conde japonés, planea algo para Hideko.','Park Chan-wook','2024-01-07','2024-01-08'),
 	 (308,'2024-01-25','1638778M','Angel','Lorenzo','Caballero','angel.lorenzo.caballero@gmail.com','698073069','47008','2011-07-30','82','1','Izq.','Sol','1Izq.','El bazar de las sorpresas','Comedia','Alfred Kralik es el tímido jefe de vendedores de Matuschek y Compañía, una tienda de Budapest. Todas las mañanas, los empleados esperan juntos la llegada de su jefe, Hugo Matuschek. A pesar de su timidez, Alfred responde al anuncio de un periódico y mantiene un romance por carta. Su jefe decide contratar a una tal Klara Novak en contra de la opinión de Alfred. En el trabajo, Alfred discute constantemente con ella, sin sospechar que es su corresponsal secreta.','Ernst Lubitsch','2024-01-25',NULL);
 
--- Table creation with FK // drop table alquiler, pelicula, copia, socio, direccion_postal, tmp_videoclub;
+-- Table creation with FK //drop table alquiler, pelicula, copia, socio, direccion_postal, tmp_videoclub;
 
 create table if not exists pelicula(
 	id smallserial primary key,
@@ -574,8 +574,8 @@ create table if not exists direccion_postal(
 	id_socio int primary key,
 	calle varchar(25) not null,
 	numero smallint not null,
-	piso smallint,
-	cod_post smallint not null,
+	piso varchar(10),
+	cod_post int not null,
 	constraint socio_direccion_postal_fk foreign key (id_socio) references socio(id) on delete cascade
 );
 
@@ -609,3 +609,19 @@ insert into copia (id, id_pelicula)
 select distinct tv.id_copia, p.id from tmp_videoclub tv inner join pelicula p on tv.titulo = p.titulo;
 
 select * from copia order by id_pelicula desc;
+
+create unique index unique_id_socio on direccion_postal (id_socio);
+
+insert into direccion_postal (id_socio, calle, numero, piso, cod_post)
+select distinct s.id, tv.calle, cast (tv.numero as int), tv.piso, cast(tv.codigo_postal as int) from socio s
+inner join tmp_videoclub tv on tv.dni  = s.dni;
+
+select * from direccion_postal;
+
+create unique index unique_id_alquiler on alquiler (id);
+
+insert into alquiler (id_copia, id_socio, fecha_alquiler, fecha_devolucion)
+select distinct tv.id_copia, s.id, tv.fecha_alquiler, tv.fecha_devolucion from tmp_videoclub tv 
+inner join socio s on tv.dni = s.dni;
+
+
