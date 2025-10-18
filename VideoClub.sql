@@ -548,7 +548,7 @@ INSERT INTO tmp_videoclub (id_copia,fecha_alquiler_texto,dni,nombre,apellido_1,a
 
 create table if not exists pelicula(
 	id smallserial primary key,
-	nombre varchar (100) not null,
+	titulo varchar (100) not null,
 	genero varchar (25) not null,
 	director varchar (25) not null,
 	sinopsis text not null
@@ -557,7 +557,7 @@ create table if not exists pelicula(
 create table if not exists copia(
 	id smallserial primary key,
 	id_pelicula int not null,
-	constraint pelicula_copia_fk foreign key (id_pelicula) references pelicula(id)
+	constraint pelicula_copia_fk foreign key (id_pelicula) references pelicula(id) on delete cascade
 );
 
 create table if not exists socio(
@@ -588,3 +588,8 @@ create table if not exists alquiler(
 	constraint copia_alquiler_fk foreign key (id_copia) references copia(id),
 	constraint socio_alquiler_fk foreign key (id_socio) references socio(id)
 );
+
+create unique index unique_titulo_pelicula on pelicula (lower(titulo));
+
+insert into pelicula (titulo, genero, director, sinopsis)
+select distinct titulo, genero, director, sinopsis from tmp_videoclub;
