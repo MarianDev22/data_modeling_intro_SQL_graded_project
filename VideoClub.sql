@@ -635,7 +635,7 @@ where pel_alq.id_copia is null
 ;
 
 
-select p.titulo, count(*) from (
+select p.titulo "Título de la película", count(*) "Cantidad de copias disponibles" from (
 select c.id, c.id_pelicula from copia c
 left join (
 select id_copia from alquiler where fecha_devolucion is null
