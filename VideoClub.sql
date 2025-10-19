@@ -620,8 +620,30 @@ select * from direccion_postal;
 
 create unique index unique_id_alquiler on alquiler (id);
 
-insert into alquiler (id_copia, id_socio, fecha_alquiler, fecha_devolucion)
+--insert into alquiler (id_copia, id_socio, fecha_alquiler, fecha_devolucion)
 select distinct tv.id_copia, s.id, tv.fecha_alquiler, tv.fecha_devolucion from tmp_videoclub tv 
 inner join socio s on tv.dni = s.dni;
+
+
+--drop table tmp_videoclub;
+
+select c.id, c.id_pelicula from copia c
+left join (
+select id_copia from alquiler where fecha_devolucion is null
+) pel_alq on c.id = pel_alq.id_copia 
+where pel_alq.id_copia is null
+;
+
+
+select p.titulo, count(*) from (
+select c.id, c.id_pelicula from copia c
+left join (
+select id_copia from alquiler where fecha_devolucion is null
+) pel_alq on c.id = pel_alq.id_copia 
+where pel_alq.id_copia is null
+) dispo 
+inner join pelicula p on p.id = dispo.id_pelicula
+group by p.titulo;
+
 
 
